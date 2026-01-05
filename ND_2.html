@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Šviesoforų valdymo sistema — UI</title>
+  <style>
+    :root{
+      --bg:#0b1020;
+      --card:#121a33;
+      --muted:#93a4c7;
+      --text:#e8eeff;
+      --accent:#6aa7ff;
+      --ok:#31d07f;
+      --warn:#ffcc66;
+      --danger:#ff5a7a;
+      --border: rgba(255,255,255,.08);
+      --shadow: 0 12px 30px rgba(0,0,0,.35);
+      --radius: 18px;
+    }
+    *{ box-sizing:border-box; }
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+      background: radial-gradient(1200px 700px at 20% 10%, rgba(106,167,255,.22), transparent 55%),
+                  radial-gradient(900px 600px at 80% 20%, rgba(49,208,127,.16), transparent 60%),
+                  radial-gradient(900px 600px at 70% 90%, rgba(255,90,122,.10), transparent 60%),
+                  var(--bg);
+      color:var(--text);
+      padding:24px;
+    }
+    .wrap{ max-width:1100px; margin:0 auto; display:grid; gap:18px; }
+    header{
+      display:flex; gap:14px; align-items:flex-start; justify-content:space-between;
+      padding:18px 18px;
+      border:1px solid var(--border);
+      border-radius: var(--radius);
+      background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.02));
+      box-shadow: var(--shadow);
+    }
+    header .title{
+      display:flex; flex-direction:column; gap:6px;
+    }
+    .h1{
+      font-weight:800; letter-spacing:.2px; font-size:20px;
+      display:flex; align-items:center; gap:10px;
+    }
+    .chip{
+      font-size:12px; color: #cfe0ff;
+      background: rgba(106,167,255,.15);
+      border:1px solid rgba(106,167,255,.35);
+      padding:4px 10px; border-radius:999px;
+    }
+    .sub{ color:var(--muted); font-size:13px; line-height:1.4; max-width:680px; }
+    .statusBar{
+      display:flex; flex-direction:column; gap:8px; min-width:260px;
+      align-items:flex-end;
+    }
+    .row{
+      display:flex; gap:10px; align-items:center; justify-content:flex-end;
+      flex-wrap:wrap;
+    }
+    .pill{
+      display:inline-flex; gap:8px; align-items:center;
+      font-size:12px; color:#dbe7ff;
+      padding:6px 10px; border-radius:999px;
+      border:1px solid var(--border);
+      background: rgba(255,255,255,.03);
+    }
+    .dot{ width:10px; height:10px; border-radius:50%; background: var(--muted); box-shadow: 0 0 0 3px rgba(255,255,255,.04); }
+    .dot.ok{ background: var(--ok); box-shadow: 0 0 0 3px rgba(49,208,127,.18); }
+    .dot.warn{ background: var(--warn); box-shadow: 0 0 0 3px rgba(255,204,102,.18); }
+    .dot.danger{ background: var(--danger); box-shadow: 0 0 0 3px rgba(255,90,122,.18); }
+
+    .grid{
+      display:grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap:18px;
+    }
+    @media (max-width: 940px){
+      .grid{ grid-template-columns:1fr; }
+      .statusBar{ align-items:flex-start; min-width:auto; }
+      header{ flex-direction:column; align-items:stretch; }
+    }
+
+    .card{
+      border:1px solid var(--border);
+      border-radius: var(--radius);
+      background: rgba(255,255,255,.03);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .cardHead{
+      padding:14px 16px;
+      border-bottom:1px solid var(--border);
+      display:flex; align-items:center; justify-content:space-between;
+    }
+    .cardHead h2{
+      margin:0; font-size:14px; letter-spacing:.3px; color:#dbe7ff;
+      display:flex; gap:10px; align-items:center;
+    }
+    .cardBody{ padding:16px; }
+
+    .controls{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:12px;
+    }
+    @media (max-width: 560px){
+      .controls{ grid-template-columns:1fr; }
+    }
+    .group{
+      padding:12px;
+      border:1px solid var(--border);
+      border-radius: 14px;
+      background: rgba(0,0,0,.12);
+    }
+    .groupTitle{
+      font-size:12px; color:var(--muted); margin-bottom:10px;
+      display:flex; align-items:center; justify-content:space-between;
+    }
+    .groupTitle strong{ color:#dbe7ff; font-weight:700; }
+
+    .btnRow{ display:flex; gap:10px; flex-wrap:wrap; }
+    button{
+      border:1px solid var(--border);
+      background: rgba(255,255,255,.05);
+      color: var(--text);
+      padding:10px 12px;
+      border-radius: 12px;
+      cursor:pointer;
+      font-weight:650;
+      transition: .15s transform, .15s background, .15s border;
+      user-select:none;
+    }
+    button:hover{ transform: translateY(-1px); background: rgba(255,255,255,.07); }
+    button:active{ transform: translateY(0px); }
+    button.primary{
+      border-color: rgba(106,167,255,.55);
+      background: rgba(106,167,255,.18);
+    }
+    button.danger{
+      border-color: rgba(255,90,122,.55);
+      background: rgba(255,90,122,.16);
+    }
+    button.ok{
+      border-color: rgba(49,208,127,.55);
+      background: rgba(49,208,127,.14);
+    }
+    button.ghost{
+      background: transparent;
+    }
+    button:disabled{
+      opacity:.55;
+      cursor:not-allowed;
+      transform:none;
+    }
+
+    .field{
+      display:grid;
+      grid-template-columns: 1fr auto;
+      gap:10px;
+      align-items:center;
+      margin:10px 0 6px;
+    }
+    .field label{ font-size:12px; color:var(--muted); }
+    .field .val{ font-size:12px; color:#dbe7ff; font-variant-numeric: tabular-nums; }
+    input[type="range"]{ width:100%; }
+    .hint{ margin-top:8px; color:var(--muted); font-size:12px; line-height:1.45; }
+
+    /* Sankryžos vizualas */
+    .scene{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:16px;
+      align-items:center;
+    }
+    @media (max-width: 560px){
+      .scene{ grid-template-columns:1fr; }
+    }
+    .intersection{
+      position:relative;
+      height:320px;
+      border-radius: 18px;
+      border:1px solid var(--border);
+      background:
+        linear-gradient(90deg, rgba(255,255,255,.05) 0 2px, transparent 2px 100%),
+        linear-gradient(0deg, rgba(255,255,255,.05) 0 2px, transparent 2px 100%),
+        rgba(0,0,0,.18);
+      overflow:hidden;
+    }
+    .roadH, .roadV{
+      position:absolute; left:0; top:50%;
+      width:100%; height:110px; transform:translateY(-50%);
+      background: rgba(255,255,255,.06);
+    }
+    .roadV{
+      top:0; left:50%;
+      width:110px; height:100%;
+      transform:translateX(-50%);
+    }
+    .laneMarkH, .laneMarkV{
+      position:absolute; opacity:.35;
+      background: repeating-linear-gradient(90deg, rgba(255,255,255,.65) 0 16px, transparent 16px 32px);
+    }
+    .laneMarkH{
+      height:4px; width:100%;
+      left:0; top:50%;
+      transform: translateY(-50%);
+    }
+    .laneMarkV{
+      width:4px; height:100%;
+      top:0; left:50%;
+      transform: translateX(-50%);
+      background: repeating-linear-gradient(0deg, rgba(255,255,255,.65) 0 16px, transparent 16px 32px);
+    }
+
+    .tl{
+      position:absolute;
+      width:54px; height:150px;
+      border-radius: 16px;
+      border:1px solid var(--border);
+      background: rgba(10,14,30,.72);
+      box-shadow: 0 10px 18px rgba(0,0,0,.35);
+      display:flex; flex-direction:column;
+      justify-content:space-evenly;
+      align-items:center;
+      padding:10px 0;
+    }
+    .lamp{
+      width:26px; height:26px;
+      border-radius:50%;
+      background: rgba(255,255,255,.08);
+      border:1px solid rgba(255,255,255,.10);
+      box-shadow: inset 0 0 10px rgba(0,0,0,.55);
+      opacity:.35;
+    }
+    .lamp.on{ opacity:1; }
+    .lamp.red.on{ background: rgba(255,90,122,.95); box-shadow: 0 0 18px rgba(255,90,122,.55); }
+    .lamp.yellow.on{ background: rgba(255,204,102,.95); box-shadow: 0 0 18px rgba(255,204,102,.55); }
+    .lamp.green.on{ background: rgba(49,208,127,.95); box-shadow: 0 0 18px rgba(49,208,127,.55); }
+
+    /* Išdėstymas kampuose */
+    .tl.n{ top:18px; left:50%; transform:translateX(-50%); }
+    .tl.s{ bottom:18px; left:50%; transform:translateX(-50%); }
+    .tl.w{ left:18px; top:50%; transform:translateY(-50%); }
+    .tl.e{ right:18px; top:50%; transform:translateY(-50%); }
+
+    .panel{
+      display:flex; flex-direction:column; gap:12px;
+    }
+    .kv{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:10px;
+    }
+    .kv .k{
+      border:1px solid var(--border);
+      background: rgba(0,0,0,.12);
+      border-radius: 14px;
+      padding:12px;
+    }
+    .k .lab{ font-size:12px; color:var(--muted); margin-bottom:6px; }
+    .k .big{ font-size:16px; font-weight:800; font-variant-numeric: tabular-nums; }
+    .log{
+      height:120px; overflow:auto;
+      border:1px solid var(--border);
+      border-radius: 14px;
+      background: rgba(0,0,0,.18);
+      padding:10px;
+      font-size:12px; color:#dbe7ff;
+      line-height:1.45;
+    }
+    .log span{ color:var(--muted); }
+    .sep{ height:1px; background: var(--border); margin:12px 0; }
+
+    .badge{
+      font-size:11px; padding:4px 8px; border-radius:999px;
+      border:1px solid var(--border); color:var(--muted);
+      background: rgba(255,255,255,.03);
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <header>
+      <div class="title">
+        <div class="h1">
+          Šviesoforų valdymo sistema — vartotojo sąsaja
+          <span class="chip" id="modeChip">AUTO</span>
+        </div>
+        <div class="sub">
+          Valdyk sankryžos fazes: AUTO ciklas su laikais, MANUAL perjungimas, pėsčiųjų užklausa ir avarinis mirksėjimas.
+          (Pavyzdys laboratoriniam darbui su HTML/CSS/JS)
+        </div>
+      </div>
+
+      <div class="statusBar">
+        <div class="row">
+          <div class="pill"><span class="dot" id="runDot"></span> <span id="runText">Sustabdyta</span></div>
+          <div class="pill"><span class="dot warn" id="phaseDot"></span> <span id="phaseText">Fazė: —</span></div>
+        </div>
+        <div class="row">
+          <div class="pill"><span class="dot" id="pedDot"></span> <span id="pedText">Pėstieji: nėra užklausos</span></div>
+          <div class="pill"><span class="dot" id="faultDot"></span> <span id="faultText">Avarija: nėra</span></div>
+        </div>
+      </div>
+    </header>
+
+    <div class="grid">
+      <!-- Kairė: sankryžos vizualas + statusai -->
+      <section class="card">
+        <div class="cardHead">
+          <h2>Vizualizacija</h2>
+          <span class="badge" id="countdown">t = 0.0 s</span>
+        </div>
+        <div class="cardBody">
+          <div class="scene">
+            <div class="intersection" aria-label="Sankryža">
+              <div class="roadH"></div>
+              <div class="roadV"></div>
+              <div class="laneMarkH"></div>
+              <div class="laneMarkV"></div>
+
+              <!-- Šviesoforai: N/S valdo vertikalią kryptį, E/W – horizontalią -->
+              <div class="tl n" id="tlN">
+                <div class="lamp red" data-lamp="r"></div>
+                <div class="lamp yellow" data-lamp="y"></div>
+                <div class="lamp green" data-lamp="g"></div>
+              </div>
+              <div class="tl s" id="tlS">
+                <div class="lamp red" data-lamp="r"></div>
+                <div class="lamp yellow" data-lamp="y"></div>
+                <div class="lamp green" data-lamp="g"></div>
+              </div>
+              <div class="tl w" id="tlW">
+                <div class="lamp red" data-lamp="r"></div>
+                <div class="lamp yellow" data-lamp="y"></div>
+                <div class="lamp green" data-lamp="g"></div>
+              </div>
+              <div class="tl e" id="tlE">
+                <div class="lamp red" data-lamp="r"></div>
+                <div class="lamp yellow" data-lamp="y"></div>
+                <div class="lamp green" data-lamp="g"></div>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="kv">
+                <div class="k">
+                  <div class="lab">Aktyvi fazė</div>
+                  <div class="big" id="phaseBig">—</div>
+                </div>
+                <div class="k">
+                  <div class="lab">Likęs laikas</div>
+                  <div class="big" id="leftBig">0.0 s</div>
+                </div>
+                <div class="k">
+                  <div class="lab">Vertikali (N/S)</div>
+                  <div class="big" id="nsBig">—</div>
+                </div>
+                <div class="k">
+                  <div class="lab">Horizontali (E/W)</div>
+                  <div class="big" id="ewBig">—</div>
+                </div>
+              </div>
+
+              <div class="sep"></div>
+
+              <div class="log" id="log"></div>
+              <div class="hint">
+                Pastaba: šis modelis yra supaprastintas (2 kryptys). Lengvai išplečiama: kairiniai posūkiai, detektoriai,
+                adaptaciniai laikai, „green wave“, prioritetas VT ir pan.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Dešinė: valdymo panelė -->
+      <section class="card">
+        <div class="cardHead">
+          <h2>Valdymas</h2>
+          <span class="badge">State machine</span>
+        </div>
+        <div class="cardBody">
+          <div class="controls">
+            <div class="group">
+              <div class="groupTitle">
+                <strong>Režimas</strong>
+                <span class="badge" id="modeBadge">AUTO</span>
+              </div>
+              <div class="btnRow">
+                <button class="primary" id="btnAuto">AUTO</button>
+                <button id="btnManual">MANUAL</button>
+              </div>
+              <div class="hint">AUTO – ciklas pagal laikus. MANUAL – fazes perjungi pats.</div>
+            </div>
+
+            <div class="group">
+              <div class="groupTitle">
+                <strong>Vykdymas</strong>
+                <span class="badge" id="runBadge">STOP</span>
+              </div>
+              <div class="btnRow">
+                <button class="ok" id="btnStart">Start</button>
+                <button class="ghost" id="btnStop">Stop</button>
+                <button class="danger" id="btnFlash">Avarinis mirksėjimas</button>
+              </div>
+              <div class="hint">Avarija: mirksi geltona visiems (standartinis „fault“ režimas).</div>
+            </div>
+
+            <div class="group">
+              <div class="groupTitle">
+                <strong>Laikai (AUTO)</strong>
+                <span class="badge">s</span>
+              </div>
+
+              <div class="field">
+                <label>Žalia N/S</label>
+                <div class="val" id="vNsG">10 s</div>
+              </div>
+              <input type="range" id="nsG" min="5" max="40" value="10"/>
+
+              <div class="field">
+                <label>Geltona (perjungimas)</label>
+                <div class="val" id="vY">3 s</div>
+              </div>
+              <input type="range" id="yT" min="2" max="8" value="3"/>
+
+              <div class="field">
+                <label>Žalia E/W</label>
+                <div class="val" id="vEwG">10 s</div>
+              </div>
+              <input type="range" id="ewG" min="5" max="40" value="10"/>
+
+              <div class="hint">Realiam valdymui pridėtum „all-red“ tarpą saugumui (čia galima lengvai įterpti).</div>
+            </div>
+
+            <div class="group">
+              <div class="groupTitle">
+                <strong>Veiksmai</strong>
+                <span class="badge">MANUAL</span>
+              </div>
+              <div class="btnRow">
+                <button id="btnNext" class="primary">Kita fazė</button>
+                <button id="btnPed">Pėsčiųjų mygtukas</button>
+                <button id="btnReset" class="ghost">Reset</button>
+              </div>
+              <div class="hint">
+                Pėsčiųjų užklausa: įvykdoma artimiausioje saugioje vietoje (kai kryptis raudona).
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+<script>
+  // ====== Modelis: 2 kryptys (N/S ir E/W) + geltonas perėjimas + avarija ======
+  // Fazės:
+  // 1) NS_GREEN  : N/S žalia, E/W raudona
+  // 2) NS_YELLOW : N/S geltona, E/W raudona
+  // 3) EW_GREEN  : E/W žalia, N/S raudona
+  // 4) EW_YELLOW : E/W geltona, N/S raudona
+  //
+  // Avarija: visi mirksi geltonai
+
+  const el = (id) => document.getElementById(id);
+  const logEl = el("log");
+
+  const state = {
+    mode: "AUTO",          // AUTO | MANUAL
+    running: false,
+    faultFlash: false,
+    pedRequest: false,
+
+    phase: "NS_GREEN",
+    phaseLeft: 0,          // sekundės
+    t: 0,                  // bėgantis laikas
+    blink: false,          // avarijos mirksėjimas
+  };
+
+  const timings = {
+    nsG: 10,
+    ewG: 10,
+    y: 3
+  };
+
+  function nowStamp(){
+    const d = new Date();
+    const hh = String(d.getHours()).padStart(2,'0');
+    const mm = String(d.getMinutes()).padStart(2,'0');
+    const ss = String(d.getSeconds()).padStart(2,'0');
+    return `${hh}:${mm}:${ss}`;
+  }
+
+  function addLog(msg){
+    const line = document.createElement("div");
+    line.innerHTML = `<span>${nowStamp()}</span> — ${msg}`;
+    logEl.prepend(line);
+  }
+
+  function setMode(mode){
+    state.mode = mode;
+    el("modeBadge").textContent = mode;
+    el("modeChip").textContent = mode;
+    el("btnAuto").classList.toggle("primary", mode === "AUTO");
+    el("btnManual").classList.toggle("primary", mode === "MANUAL");
+    addLog(`Režimas: <b>${mode}</b>`);
+    syncUI();
+  }
+
+  function setRunning(on){
+    state.running = on;
+    el("runBadge").textContent = on ? "RUN" : "STOP";
+    el("runText").textContent = on ? "Veikia" : "Sustabdyta";
+    el("runDot").className = "dot " + (on ? "ok" : "");
+    addLog(on ? "Sistema paleista" : "Sistema sustabdyta");
+    syncUI();
+  }
+
+  function setFaultFlash(on){
+    state.faultFlash = on;
+    el("faultText").textContent = on ? "Avarinis mirksėjimas" : "Avarija: nėra";
+    el("faultDot").className = "dot " + (on ? "danger" : "");
+    addLog(on ? "<b>Įjungta avarija</b> (mirksi geltona)" : "Avarija išjungta");
+    syncUI();
+  }
+
+  function requestPed(){
+    state.pedRequest = true;
+    el("pedText").textContent = "Pėstieji: YRA užklausa";
+    el("pedDot").className = "dot warn";
+    addLog("Gauta pėsčiųjų užklausa");
+  }
+
+  function clearPed(){
+    state.pedRequest = false;
+    el("pedText").textContent = "Pėstieji: nėra užklausos";
+    el("pedDot").className = "dot";
+  }
+
+  function phaseDuration(phase){
+    switch(phase){
+      case "NS_GREEN": return timings.nsG;
+      case "NS_YELLOW": return timings.y;
+      case "EW_GREEN": return timings.ewG;
+      case "EW_YELLOW": return timings.y;
+      default: return 1;
+    }
+  }
+
+  function setPhase(phase){
+    state.phase = phase;
+    state.phaseLeft = phaseDuration(phase);
+    const nice = phase.replace("_", " ");
+    el("phaseText").textContent = `Fazė: ${nice}`;
+    el("phaseBig").textContent = nice;
+    el("phaseDot").className = "dot warn";
+    addLog(`Fazė -> <b>${nice}</b>`);
+    syncLights();
+  }
+
+  function nextPhase(){
+    const p = state.phase;
+    if (p === "NS_GREEN") setPhase("NS_YELLOW");
+    else if (p === "NS_YELLOW") setPhase("EW_GREEN");
+    else if (p === "EW_GREEN") setPhase("EW_YELLOW");
+    else setPhase("NS_GREEN");
+  }
+
+  function resetAll(){
+    state.faultFlash = false;
+    state.pedRequest = false;
+    state.blink = false;
+    setPhase("NS_GREEN");
+    clearPed();
+    setFaultFlash(false);
+    addLog("Reset atliktas");
+    syncUI();
+  }
+
+  // ====== Šviesų atvaizdavimas ======
+  function lampSet(tlId, r, y, g){
+    const tl = el(tlId);
+    const lamps = [...tl.querySelectorAll(".lamp")];
+    lamps.forEach(l => l.classList.remove("on"));
+    if (r) tl.querySelector('[data-lamp="r"]').classList.add("on","red");
+    if (y) tl.querySelector('[data-lamp="y"]').classList.add("on","yellow");
+    if (g) tl.querySelector('[data-lamp="g"]').classList.add("on","green");
+  }
+
+  function syncLights(){
+    if (state.faultFlash){
+      // mirksinti geltona visiems
+      const on = state.blink;
+      lampSet("tlN", false, on, false);
+      lampSet("tlS", false, on, false);
+      lampSet("tlE", false, on, false);
+      lampSet("tlW", false, on, false);
+      el("nsBig").textContent = on ? "GELTONA (mirksi)" : "—";
+      el("ewBig").textContent = on ? "GELTONA (mirksi)" : "—";
+      return;
+    }
+
+    let ns = {r:false,y:false,g:false};
+    let ew = {r:false,y:false,g:false};
+
+    switch(state.phase){
+      case "NS_GREEN":
+        ns.g = true; ew.r = true;
+        break;
+      case "NS_YELLOW":
+        ns.y = true; ew.r = true;
+        break;
+      case "EW_GREEN":
+        ew.g = true; ns.r = true;
+        break;
+      case "EW_YELLOW":
+        ew.y = true; ns.r = true;
+        break;
+    }
+
+    // N ir S vienodi, E ir W vienodi
+    lampSet("tlN", ns.r, ns.y, ns.g);
+    lampSet("tlS", ns.r, ns.y, ns.g);
+    lampSet("tlE", ew.r, ew.y, ew.g);
+    lampSet("tlW", ew.r, ew.y, ew.g);
+
+    el("nsBig").textContent = ns.g ? "ŽALIA" : ns.y ? "GELTONA" : "RAUDONA";
+    el("ewBig").textContent = ew.g ? "ŽALIA" : ew.y ? "GELTONA" : "RAUDONA";
+  }
+
+  function syncUI(){
+    el("btnNext").disabled = !(state.mode === "MANUAL" && state.running && !state.faultFlash);
+    el("btnPed").disabled  = !(state.running && !state.faultFlash);
+    el("btnStart").disabled = state.running;
+    el("btnStop").disabled  = !state.running;
+
+    el("btnFlash").textContent = state.faultFlash ? "Išjungti avariją" : "Avarinis mirksėjimas";
+  }
+
+  // ====== AUTO ciklas ======
+  const dt = 0.1; // 100 ms tikslumas UI (pakanka demonstracijai)
+  setInterval(() => {
+    if (!state.running) return;
+
+    state.t += dt;
+    el("countdown").textContent = `t = ${state.t.toFixed(1)} s`;
+
+    if (state.faultFlash){
+      // mirksėjimas kas 0.5 s
+      const k = Math.floor(state.t / 0.5);
+      const blinkNow = (k % 2) === 0;
+      if (blinkNow !== state.blink){
+        state.blink = blinkNow;
+        syncLights();
+      }
+      el("leftBig").textContent = "—";
+      return;
+    }
+
+    state.phaseLeft = Math.max(0, state.phaseLeft - dt);
+    el("leftBig").textContent = `${state.phaseLeft.toFixed(1)} s`;
+
+    // AUTO: jei laikas baigėsi, pereinam į kitą fazę
+    if (state.mode === "AUTO" && state.phaseLeft <= 0.0001){
+      // Pėsčiųjų logika (supaprastinta): įvykdyti užklausą kai prasideda raudona priešingos krypties.
+      // Čia tiesiog: kai pereina į GREEN, o pėsčiųjų užklausa buvo, ją "aptarnaujam" per tą raudoną fazę.
+      // Realistiškai atskirai modeliuotum pėsčiųjų šviesoforą ir WALK laiką.
+      if (state.pedRequest && (state.phase === "NS_YELLOW" || state.phase === "EW_YELLOW")){
+        addLog("Pėsčiųjų užklausa <b>aptarnaujama</b> (saugiame perėjime)");
+        clearPed();
+      }
+
+      nextPhase();
+    }
+  }, dt * 1000);
+
+  // ====== Laikų kontrolės ======
+  function bindRange(id, valId, key){
+    const r = el(id);
+    const v = el(valId);
+    const update = () => {
+      timings[key] = Number(r.value);
+      v.textContent = `${timings[key]} s`;
+      addLog(`Nustatyta: <b>${id}</b> = ${timings[key]} s`);
+      // jei esame toje fazėje, atnaujinti likusį laiką tik RESET arba kitą fazę (paprasčiau demonstracijai)
+    };
+    r.addEventListener("input", () => v.textContent = `${r.value} s`);
+    r.addEventListener("change", update);
+    v.textContent = `${r.value} s`;
+  }
+  bindRange("nsG", "vNsG", "nsG");
+  bindRange("ewG", "vEwG", "ewG");
+  bindRange("yT", "vY", "y");
+
+  // ====== Mygtukai ======
+  el("btnAuto").addEventListener("click", () => setMode("AUTO"));
+  el("btnManual").addEventListener("click", () => setMode("MANUAL"));
+
+  el("btnStart").addEventListener("click", () => setRunning(true));
+  el("btnStop").addEventListener("click", () => setRunning(false));
+
+  el("btnFlash").addEventListener("click", () => {
+    setFaultFlash(!state.faultFlash);
+    // kai įjungi avariją, iškart priversk mirksėjimą susisyncinti
+    state.blink = false;
+    syncLights();
+  });
+
+  el("btnNext").addEventListener("click", () => {
+    if (!(state.mode === "MANUAL" && state.running && !state.faultFlash)) return;
+    nextPhase();
+  });
+
+  el("btnPed").addEventListener("click", () => {
+    if (!state.running || state.faultFlash) return;
+    requestPed();
+  });
+
+  el("btnReset").addEventListener("click", () => resetAll());
+
+  // ====== Startinė būsena ======
+  addLog("UI paruoštas. Paspausk <b>Start</b>.");
+  setMode("AUTO");
+  setRunning(false);
+  setPhase("NS_GREEN");
+  clearPed();
+  setFaultFlash(false);
+  syncLights();
+  syncUI();
+</script>
+</body>
+</html>
